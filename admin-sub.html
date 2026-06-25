@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SAKURITA MODZ — ADMIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#04010a;--card:#120a1f;--card2:#1a1030;--purple:#9333ea;--purple-bright:#a855f7;--pink:#ec4899;--cyan:#06b6d4;--green:#22c55e;--red:#ef4444;--border:rgba(147,51,234,0.25);--text:#f1e8ff;--text-dim:#7c6d91;--text-muted:#4a3d5c;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+
+/* AUTH SCREEN */
+.auth-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:999}
+.auth-logo{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:900;background:linear-gradient(135deg,var(--purple-bright),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:3px;margin-bottom:6px;text-align:center}
+.auth-sub{font-size:.7rem;color:var(--text-muted);letter-spacing:3px;margin-bottom:32px;text-align:center}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:360px}
+.auth-tabs{display:flex;gap:0;margin-bottom:20px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.auth-tab{flex:1;padding:10px;text-align:center;font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:1px;cursor:pointer;background:transparent;border:none;color:var(--text-muted);transition:all .2s}
+.auth-tab.active{background:rgba(147,51,234,.2);color:var(--purple-bright)}
+.auth-form{display:none}.auth-form.active{display:block}
+.lf{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.lf label{font-size:.65rem;color:var(--text-muted);letter-spacing:1px;font-weight:600}
+.lf input{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;width:100%}
+.lf input:focus{border-color:var(--purple-bright)}
+.auth-btn{width:100%;padding:14px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--purple),var(--purple-bright));color:#fff;font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:1px;margin-top:4px}
+.auth-btn:active{opacity:.8}
+.auth-err{font-size:.78rem;color:var(--red);text-align:center;margin-top:10px;min-height:18px}
+.auth-info{font-size:.75rem;color:var(--text-muted);text-align:center;margin-top:10px;line-height:1.5}
+
+/* BLOCKED SCREEN */
+.blocked-screen{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:998;text-align:center}
+.blocked-icon{font-size:3rem;margin-bottom:16px;color:var(--red)}
+.blocked-title{font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--red);letter-spacing:2px;margin-bottom:10px}
+.blocked-sub{font-size:.82rem;color:var(--text-muted);line-height:1.6}
+
+/* TOP BAR */
+.topbar{flex-shrink:0;height:54px;background:rgba(4,1,10,.95);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:50}
+.topbar-logo{font-family:'Orbitron',sans-serif;font-size:.88rem;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,var(--purple-bright),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-title{font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:2px;color:var(--text-dim)}
+.save-btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--purple),var(--purple-bright));color:#fff;font-family:'Orbitron',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.save-btn:active{opacity:.8}
+
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px 90px;-webkit-overflow-scrolling:touch}
+.tab{display:none}.tab.active{display:block}
+
+.bottom-nav{flex-shrink:0;position:fixed;bottom:0;left:0;right:0;height:62px;background:rgba(4,1,10,.97);border-top:1px solid var(--border);display:flex;align-items:stretch;z-index:100;backdrop-filter:blur(20px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--text-muted);transition:color .2s;padding:8px 0;border:none;background:transparent;font-family:'Rajdhani',sans-serif}
+.nav-item:active{opacity:.7}
+.nav-item.active{color:var(--purple-bright)}
+.nav-item i{font-size:1.1rem}
+.nav-item span{font-size:.58rem;letter-spacing:1px;font-weight:600}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--purple-bright);margin-top:1px;opacity:0}
+.nav-item.active .nav-dot{opacity:1}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.card-title{font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:2px;color:var(--purple-bright);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.stat-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-c{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.stat-c .n{font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:900;color:var(--purple-bright)}
+.stat-c .l{font-size:.62rem;color:var(--text-muted);letter-spacing:1px;margin-top:3px}
+
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.f label{font-size:.68rem;color:var(--text-muted);letter-spacing:1px;font-weight:600}
+.f input,.f textarea,.f select{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:11px 12px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.95rem;outline:none;width:100%;-webkit-appearance:none}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--purple-bright)}
+.f textarea{resize:vertical;min-height:70px}
+.f .hint{font-size:.65rem;color:var(--text-muted);margin-top:2px}
+.info-box{background:rgba(147,51,234,.07);border:1px solid rgba(147,51,234,.18);border-radius:10px;padding:12px 14px;font-size:.82rem;color:var(--text-dim);line-height:1.7;margin-bottom:14px}
+.info-box b{color:var(--purple-bright)}.info-box .g{color:var(--green)}.info-box .c{color:var(--cyan)}
+
+.pi{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.pi-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pi-name{font-family:'Orbitron',sans-serif;font-size:.75rem;color:var(--purple-bright);flex:1}
+.pi-actions{display:flex;align-items:center;gap:8px}
+.tog-wrap{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text-dim)}
+.tog{position:relative;width:36px;height:20px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;inset:0;background:var(--card);border:1px solid var(--border);border-radius:100px;cursor:pointer;transition:.3s}
+.tog-sl::before{content:'';position:absolute;height:14px;width:14px;left:2px;bottom:2px;background:var(--text-muted);border-radius:50%;transition:.3s}
+.tog input:checked+.tog-sl{background:rgba(147,51,234,.3);border-color:var(--purple-bright)}
+.tog input:checked+.tog-sl::before{transform:translateX(16px);background:var(--purple-bright)}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.ib.del{border-color:rgba(239,68,68,.3);color:var(--red)}
+.ib.del:active{background:rgba(239,68,68,.1)}
+.add-btn{width:100%;padding:13px;border-radius:10px;border:1px dashed rgba(147,51,234,.35);background:transparent;color:var(--text-muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.85rem;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:8px}
+.add-btn:active{border-color:var(--purple-bright);color:var(--purple-bright);background:rgba(147,51,234,.05)}
+
+.color-opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.co{padding:5px 14px;border-radius:100px;border:1px solid var(--border);font-size:.7rem;cursor:pointer;background:transparent;color:var(--text-muted)}
+.co[data-v="purple"].sel{background:rgba(147,51,234,.2);border-color:var(--purple-bright);color:var(--purple-bright)}
+.co[data-v="pink"].sel{background:rgba(236,72,153,.2);border-color:var(--pink);color:var(--pink)}
+.co[data-v="cyan"].sel{background:rgba(6,182,212,.2);border-color:var(--cyan);color:var(--cyan)}
+
+.panel-sel-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.psel{padding:8px 16px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.82rem}
+.psel.active{background:rgba(147,51,234,.15);border-color:var(--purple-bright);color:var(--purple-bright)}
+.bulk-area{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:monospace;font-size:.82rem;width:100%;min-height:90px;resize:vertical;outline:none}
+.bulk-area:focus{border-color:var(--purple-bright)}
+.bulk-btn{width:100%;padding:12px;border-radius:8px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--green),#16a34a);color:#fff;font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.bulk-btn:active{opacity:.8}
+.key-badge{font-family:'Orbitron',sans-serif;font-size:.65rem;padding:2px 8px;border-radius:100px}
+.key-badge.avail{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.key-badge.used{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+.key-val{font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--purple-bright);letter-spacing:.5px;word-break:break-all}
+.key-row{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.key-row-info{flex:1;min-width:0}
+.key-row-meta{font-size:.68rem;color:var(--text-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-row{background:var(--card2);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.cd-info{flex:1;min-width:0}
+.cd-timer{font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--red);letter-spacing:1px;white-space:nowrap}
+.danger-btn{padding:7px 14px;border-radius:8px;border:1px solid rgba(239,68,68,.35);background:transparent;color:var(--red);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.78rem;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.danger-btn:active{background:rgba(239,68,68,.1)}
+.sum-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(147,51,234,.08);flex-wrap:wrap}
+.sum-row:last-child{border-bottom:none}
+.sum-name{flex:1;font-size:.85rem}
+.badge-g{font-size:.72rem;color:var(--green);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);padding:2px 10px;border-radius:100px}
+.badge-r{font-size:.72rem;color:var(--red);background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);padding:2px 10px;border-radius:100px}
+
+
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-logo">⚡ SAKURITA MODZ</div>
+  <div class="auth-sub">PANEL ADMINISTRATIVO</div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login',this)">INICIAR SESIÓN</button>
+      <button class="auth-tab" onclick="switchAuthTab('register',this)">REGISTRARSE</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="form-login">
+      <div class="lf"><label>USUARIO</label><input type="text" id="login-user" placeholder="tu_usuario" autocomplete="username"></div>
+      <div class="lf"><label>CONTRASEÑA</label><input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="auth-btn" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> ENTRAR</button>
+      <div class="auth-err" id="login-err"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form" id="form-register">
+      <div class="lf"><label>USUARIO</label><input type="text" id="reg-user" placeholder="tu_usuario" autocomplete="username"></div>
+      <div class="lf"><label>CONTRASEÑA</label><input type="password" id="reg-pass" placeholder="••••••••" autocomplete="new-password"></div>
+      <div class="lf"><label>CONFIRMAR CONTRASEÑA</label><input type="password" id="reg-pass2" placeholder="••••••••" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()"></div>
+      <button class="auth-btn" onclick="doRegister()"><i class="fas fa-user-plus"></i> REGISTRARSE</button>
+      <div class="auth-err" id="reg-err"></div>
+      <div class="auth-info">Después de registrarte, espera la aprobación del administrador principal.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOQUEADO -->
+<div class="blocked-screen" id="blocked-screen">
+  <div class="blocked-icon"><i class="fas fa-ban"></i></div>
+  <div class="blocked-title">ACCESO DENEGADO</div>
+  <div class="blocked-sub">Tu cuenta está pendiente de aprobación o fue bloqueada.<br>Contacta al administrador.</div>
+</div>
+
+<!-- PENDING -->
+<div class="blocked-screen" id="pending-screen" style="display:none">
+  <div class="blocked-icon" style="color:var(--purple-bright)"><i class="fas fa-clock"></i></div>
+  <div class="blocked-title" style="color:var(--purple-bright)">PENDIENTE</div>
+  <div class="blocked-sub">Tu cuenta está esperando aprobación.<br>Vuelve más tarde.</div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar" id="main-app" style="display:none">
+  <div class="topbar-logo">⚡ ADMIN</div>
+  <div class="topbar-title" id="tab-title">DASHBOARD</div>
+  <button class="save-btn" id="save-btn" onclick="saveAll()"><i class="fas fa-save"></i> GUARDAR</button>
+</div>
+
+<div class="content" id="main-content" style="display:none">
+
+  <!-- DASHBOARD -->
+  <div class="tab active" id="tab-dash">
+    <div class="stat-g">
+      <div class="stat-c"><div class="n" id="s-panels">—</div><div class="l">PANELES</div></div>
+      <div class="stat-c"><div class="n" id="s-keys-given">—</div><div class="l">KEYS DADAS</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="fas fa-key"></i> KEYS POR PANEL</div>
+      <div id="keys-summary"><p style="color:var(--text-muted);font-size:.85rem">Cargando...</p></div>
+    </div>
+    <div class="info-box">
+      <span class="g">✓</span> Sitio Web — textos y configuración<br>
+      <span class="g">✓</span> Paneles — agregar, editar, activar<br>
+      <span class="g">✓</span> Keys Pool — subir keys por panel<br>
+      <span class="g">✓</span> Cooldowns — ver quién está bloqueado
+    </div>
+  </div>
+
+  <!-- SITIO WEB -->
+  <div class="tab" id="tab-site">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-heading"></i> HEADER</div>
+      <div class="f"><label>LOGO / NOMBRE</label><input id="c-headerLogo" placeholder="SAKURITA MODZ"></div>
+      <div class="f"><label>VERSIÓN</label><input id="c-version" placeholder="PANEL v2.4"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="fas fa-star"></i> PORTADA</div>
+      <div class="f"><label>BADGE TEXTO</label><input id="c-badgeText" placeholder="KEYS DISPONIBLES HOY"></div>
+      <div class="f"><label>DURACIÓN KEY</label><input id="c-duration" placeholder="24H"></div>
+      <div class="f"><label>TÍTULO LÍNEA 1</label><input id="c-titleLine1" placeholder="KEYS GRATIS"></div>
+      <div class="f"><label>TÍTULO LÍNEA 2</label><input id="c-titleLine2" placeholder="SAKURITA MODZ"></div>
+      <div class="f"><label>SUBTÍTULO</label><textarea id="c-heroSub" placeholder="Selecciona el panel..."></textarea><span class="hint">Puedes usar &lt;b&gt; y &lt;br&gt;</span></div>
+      <div class="f"><label>MARCA FOOTER</label><input id="c-footerBrand" placeholder="SAKURITA MODZ"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="fas fa-clock"></i> TIMER Y COOLDOWN</div>
+      <div class="f"><label>HORAS TIMER PANTALLA</label><input id="c-timerHours" type="number" placeholder="2"></div>
+      <div class="f"><label>MINUTOS COOLDOWN</label><input id="c-cooldownMinutes" type="number" placeholder="60"></div>
+      <div class="f"><label>TEMPLATE KEY (fallback)</label><input id="c-keyTemplate" placeholder="SKR-{A}-{B}"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="fas fa-arrow-up-right-from-square"></i> REDIRECCIÓN</div>
+      <div class="f"><label>URL DE REDIRECCIÓN</label><input id="c-redirectUrl" placeholder="https://..."></div>
+    </div>
+  </div>
+
+  <!-- PANELES -->
+  <div class="tab" id="tab-panels">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-layer-group"></i> PANELES</div>
+      <div id="panels-list"></div>
+      <button class="add-btn" onclick="addPanel()"><i class="fas fa-plus"></i> AGREGAR PANEL</button>
+    </div>
+  </div>
+
+  <!-- KEYS POOL -->
+  <div class="tab" id="tab-keys">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-database"></i> KEYS POOL</div>
+      <div class="info-box">Selecciona un panel y sube las keys. <b>Una key por línea.</b></div>
+      <div class="panel-sel-row" id="panel-sel-row"><p style="color:var(--text-muted);font-size:.82rem">Cargando...</p></div>
+      <div id="keys-panel-content"><p style="color:var(--text-muted);font-size:.85rem">Selecciona un panel arriba.</p></div>
+    </div>
+  </div>
+
+  <!-- COOLDOWNS -->
+  <div class="tab" id="tab-cooldowns">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-clock"></i> COOLDOWNS ACTIVOS</div>
+      <div id="cd-list"><p style="color:var(--text-muted);font-size:.85rem;text-align:center;padding:20px 0">Cargando...</p></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="main-nav" style="display:none">
+  <button class="nav-item active" onclick="tab('dash',this)"><i class="fas fa-chart-bar"></i><span>INICIO</span><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="tab('site',this)"><i class="fas fa-globe"></i><span>SITIO</span><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="tab('panels',this)"><i class="fas fa-layer-group"></i><span>PANELES</span><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="tab('keys',this)"><i class="fas fa-key"></i><span>KEYS</span><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="tab('cooldowns',this)"><i class="fas fa-clock"></i><span>BLOCKS</span><div class="nav-dot"></div></button>
+</nav>
+
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, get, remove, push, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey:"AIzaSyBZghuQt5Yv-y8NYewWPGsQr0eS4OGDGpo",
+  authDomain:"keys-28c6e.firebaseapp.com",
+  databaseURL:"https://keys-28c6e-default-rtdb.firebaseio.com",
+  projectId:"keys-28c6e",
+  storageBucket:"keys-28c6e.firebasestorage.app",
+  messagingSenderId:"224924935260",
+  appId:"1:224924935260:web:0fd439c446053c0b553299",
+  measurementId:"G-5SG4XYGT1G"
+});
+const db=getDatabase(app);
+const g=id=>document.getElementById(id);
+window._db=db;window._ref=ref;window._set=set;window._get=get;window._remove=remove;window._push=push;
+
+let currentUID=null;
+
+// Hashear contraseña simple (no usar en producción crítica, pero suficiente para este contexto)
+async function hashPass(pass){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// REGISTRO
+window.doRegister=async function(){
+  const user=g('reg-user').value.trim().toLowerCase();
+  const pass=g('reg-pass').value;
+  const pass2=g('reg-pass2').value;
+  const err=g('reg-err');
+  if(!user||user.length<3){err.textContent='Usuario mínimo 3 caracteres.';return;}
+  if(!pass||pass.length<6){err.textContent='Contraseña mínimo 6 caracteres.';return;}
+  if(pass!==pass2){err.textContent='Las contraseñas no coinciden.';return;}
+  err.textContent='';
+  // Verificar si el usuario ya existe
+  const snap=await get(ref(db,'sub_admins'));
+  const existing=snap.val()||{};
+  const taken=Object.values(existing).some(a=>a.username===user);
+  if(taken){err.textContent='Ese usuario ya existe.';return;}
+  const uid='sa_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  const hashed=await hashPass(pass);
+  // Recopilar info básica de acceso (dispositivo y hora)
+  const deviceInfo=navigator.userAgent.substring(0,120);
+  await set(ref(db,`sub_admins/${uid}`),{
+    username:user,
+    passwordHash:hashed,
+    status:'pending',
+    registeredAt:Date.now(),
+    lastLogin:null,
+    device:deviceInfo,
+    lastIP:null,
+    location:null
+  });
+  err.style.color='var(--green)';
+  err.textContent='✓ Registrado. Espera aprobación del admin.';
+  g('reg-user').value='';g('reg-pass').value='';g('reg-pass2').value='';
+};
+
+// LOGIN
+window.doLogin=async function(){
+  const user=g('login-user').value.trim().toLowerCase();
+  const pass=g('login-pass').value;
+  const err=g('login-err');
+  if(!user||!pass){err.textContent='Completa los campos.';return;}
+  err.textContent='Verificando...';
+  const snap=await get(ref(db,'sub_admins'));
+  const all=snap.val()||{};
+  const hashed=await hashPass(pass);
+  const entry=Object.entries(all).find(([,a])=>a.username===user&&a.passwordHash===hashed);
+  if(!entry){err.textContent='Usuario o contraseña incorrectos.';return;}
+  const [uid,data]=entry;
+  if(data.status==='blocked'){
+    g('auth-screen').style.display='none';
+    g('blocked-screen').style.display='flex';
+    return;
+  }
+  if(data.status==='pending'){
+    g('auth-screen').style.display='none';
+    g('pending-screen').style.display='flex';
+    return;
+  }
+  // Activo — registrar último acceso con info básica
+  currentUID=uid;
+  const deviceInfo=navigator.userAgent.substring(0,120);
+  await update(ref(db,`sub_admins/${uid}`),{
+    lastLogin:Date.now(),
+    device:deviceInfo
+  });
+  // Intentar obtener IP via API pública
+  try{
+    const r=await fetch('https://ipapi.co/json/');
+    const d=await r.json();
+    await update(ref(db,`sub_admins/${uid}`),{
+      lastIP:d.ip||null,
+      location:d.city&&d.country_name?`${d.city}, ${d.country_name}`:null
+    });
+  }catch(e){}
+  g('auth-screen').style.display='none';
+  g('main-app').style.display='flex';
+  g('main-content').style.display='block';
+  g('main-nav').style.display='flex';
+  initFirebase();
+};
+
+function initFirebase(){
+  onValue(ref(db,'stats/keysGiven'),s=>g('s-keys-given').textContent=(s.val()||0).toLocaleString('es'));
+  onValue(ref(db,'config/site'),s=>{
+    const c=s.val()||{};
+    ['headerLogo','version','badgeText','duration','titleLine1','titleLine2','heroSub','timerHours','cooldownMinutes','keyTemplate','footerBrand','redirectUrl'].forEach(k=>{
+      const el=g('c-'+k); if(el&&c[k]!==undefined) el.value=c[k];
+    });
+  });
+  window._panels={};
+  onValue(ref(db,'panels'),s=>{
+    window._panels=s.val()||{};
+    renderPanels();
+    g('s-panels').textContent=Object.values(window._panels).filter(p=>p.active!==false).length;
+    renderPanelSelectors();
+    renderKeysSummary();
+  });
+  window._keysData={};
+  onValue(ref(db,'keys'),s=>{
+    window._keysData=s.val()||{};
+    renderKeysSummary();
+    if(window._selectedPanel) renderKeysForPanel(window._selectedPanel);
+  });
+  onValue(ref(db,'cooldowns'),s=>renderCooldowns(s.val()||{}));
+}
+
+window._doSave=async()=>{
+  const v=id=>g(id)?.value?.trim()||'';
+  await set(ref(db,'config/site'),{
+    headerLogo:v('c-headerLogo'),version:v('c-version'),
+    badgeText:v('c-badgeText'),duration:v('c-duration'),
+    titleLine1:v('c-titleLine1'),titleLine2:v('c-titleLine2'),
+    heroSub:v('c-heroSub'),footerBrand:v('c-footerBrand'),
+    timerHours:parseFloat(v('c-timerHours'))||2,
+    cooldownMinutes:parseInt(v('c-cooldownMinutes'))||60,
+    keyTemplate:v('c-keyTemplate')||'SKR-{A}-{B}',
+    redirectUrl:v('c-redirectUrl')||'',
+  });
+  await set(ref(db,'panels'),window._panels);
+};
+
+window.bulkAddKeys=async(panelId)=>{
+  const ta=g('bulk-'+panelId);if(!ta)return;
+  const lines=ta.value.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){showToast('No hay keys',true);return;}
+  for(const line of lines) await push(ref(db,`keys/${panelId}`),{value:line,used:false,addedAt:Date.now()});
+  ta.value='';showToast(`✓ ${lines.length} keys agregadas`);
+};
+window.deleteKey=async(panelId,keyId)=>{
+  if(!confirm('¿Eliminar esta key?'))return;
+  await remove(ref(db,`keys/${panelId}/${keyId}`));showToast('Key eliminada');
+};
+window.deleteUsedKeys=async(panelId)=>{
+  if(!confirm('¿Eliminar todas las keys usadas?'))return;
+  const pool=window._keysData[panelId]||{};
+  const used=Object.entries(pool).filter(([,v])=>v.used);
+  for(const [id] of used) await remove(ref(db,`keys/${panelId}/${id}`));
+  showToast(`${used.length} keys usadas eliminadas`);
+};
+window.removeCooldown=async(ipKey,panelId)=>{
+  await remove(ref(db,`cooldowns/${ipKey}/${panelId}`));showToast('Cooldown eliminado');
+};
+window.selectPanel=function(panelId){
+  window._selectedPanel=panelId;
+  document.querySelectorAll('.psel').forEach(b=>b.classList.toggle('active',b.dataset.pid===panelId));
+  renderKeysForPanel(panelId);
+};
+
+function renderPanelSelectors(){
+  const row=g('panel-sel-row');row.innerHTML='';
+  const panels=window._panels||{};
+  if(!Object.keys(panels).length){row.innerHTML='<p style="color:var(--text-muted);font-size:.82rem">Crea un panel primero.</p>';return;}
+  Object.entries(panels).forEach(([id,p])=>{
+    const btn=document.createElement('button');
+    btn.className='psel'+(window._selectedPanel===id?' active':'');
+    btn.dataset.pid=id;btn.textContent=p.name||id;
+    btn.onclick=()=>window.selectPanel(id);
+    row.appendChild(btn);
+  });
+}
+
+function renderKeysForPanel(panelId){
+  const pool=window._keysData[panelId]||{};
+  const entries=Object.entries(pool).sort((a,b)=>a[1].used-b[1].used);
+  const avail=entries.filter(([,v])=>!v.used).length;
+  const used=entries.filter(([,v])=>v.used).length;
+  const panel=window._panels[panelId]||{};
+  let html=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <span style="font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--purple-bright)">${panel.name||panelId}</span>
+    <span class="badge-g">${avail} disponibles</span><span class="badge-r">${used} usadas</span>
+    ${used>0?`<button class="danger-btn" onclick="deleteUsedKeys('${panelId}')"><i class="fas fa-trash"></i> Limpiar</button>`:''}
+  </div>
+  <div class="f" style="margin-bottom:12px">
+    <label>AGREGAR KEYS (una por línea)</label>
+    <textarea class="bulk-area" id="bulk-${panelId}" placeholder="KEY-ABC123&#10;KEY-XYZ789"></textarea>
+    <button class="bulk-btn" onclick="bulkAddKeys('${panelId}')"><i class="fas fa-upload"></i> SUBIR KEYS</button>
+  </div>`;
+  if(entries.length){
+    html+=entries.map(([id,k])=>`
+      <div class="key-row">
+        <div class="key-row-info">
+          <div class="key-val">${k.value}</div>
+          <div class="key-row-meta">${k.used?`Usada por ${k.usedBy||'—'}`:'Disponible'}</div>
+        </div>
+        <span class="key-badge ${k.used?'used':'avail'}">${k.used?'USADA':'OK'}</span>
+        <button class="ib del" onclick="deleteKey('${panelId}','${id}')"><i class="fas fa-trash"></i></button>
+      </div>`).join('');
+  } else {
+    html+='<p style="color:var(--text-muted);font-size:.82rem;text-align:center;padding:16px 0">Sin keys aún.</p>';
+  }
+  g('keys-panel-content').innerHTML=html;
+}
+
+function renderKeysSummary(){
+  const panels=window._panels||{};const keys=window._keysData||{};
+  const html=Object.entries(panels).map(([id,p])=>{
+    const pool=keys[id]||{};const total=Object.keys(pool).length;const used=Object.values(pool).filter(k=>k.used).length;
+    return `<div class="sum-row"><span class="sum-name">${p.name||id}</span><span class="badge-g">${total-used} disp</span><span class="badge-r">${used} usadas</span></div>`;
+  }).join('');
+  g('keys-summary').innerHTML=html||'<p style="color:var(--text-muted);font-size:.82rem">Sin paneles aún.</p>';
+}
+
+function renderCooldowns(data){
+  get(ref(db,'config/site')).then(s=>{
+    const cfg=s.val()||{};const cdMs=(cfg.cooldownMinutes||60)*60000;const now=Date.now();const items=[];
+    Object.entries(data).forEach(([ipKey,panels])=>{
+      Object.entries(panels||{}).forEach(([panelId,cd])=>{
+        const rem=cdMs-(now-cd.timestamp);
+        if(rem>0){
+          const h=String(Math.floor(rem/3600000)).padStart(2,'0');
+          const m=String(Math.floor((rem%3600000)/60000)).padStart(2,'0');
+          const s2=String(Math.floor((rem%60000)/1000)).padStart(2,'0');
+          items.push(`<div class="cd-row">
+            <div class="cd-info">
+              <div style="font-size:.78rem;color:var(--cyan)">IP bloqueada</div>
+              <div style="font-size:.72rem;color:var(--text-dim);margin-top:2px">${(window._panels[panelId]||{}).name||panelId}</div>
+              <div style="font-family:'Orbitron',sans-serif;font-size:.62rem;color:var(--green);margin-top:3px;word-break:break-all">${cd.key||'—'}</div>
+            </div>
+            <div>
+              <div class="cd-timer">${h}:${m}:${s2}</div>
+              <button class="ib del" style="margin-top:6px;margin-left:auto" onclick="removeCooldown('${ipKey}','${panelId}')"><i class="fas fa-times"></i></button>
+            </div>
+          </div>`);
+        }
+      });
+    });
+    g('cd-list').innerHTML=items.length?items.join(''):'<p style="color:var(--text-muted);font-size:.82rem;text-align:center;padding:16px 0">Sin bloqueos activos.</p>';
+  });
+}
+</script>
+
+<script>
+function switchAuthTab(name,el){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('form-'+name).classList.add('active');
+}
+
+const TABS={dash:'DASHBOARD',site:'SITIO WEB',panels:'PANELES',keys:'KEYS POOL',cooldowns:'COOLDOWNS'};
+const NO_SAVE=['cooldowns','keys'];
+const COLORS=['purple','pink','cyan'];
+const ICONS=['fas fa-store','fas fa-crown','fas fa-gift','fas fa-bolt','fas fa-gem','fas fa-star'];
+
+function tab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('tab-title').textContent=TABS[name]||name.toUpperCase();
+  document.getElementById('save-btn').style.display=NO_SAVE.includes(name)?'none':'flex';
+  document.querySelector('.content').scrollTop=0;
+}
+
+function renderPanels(){
+  const list=document.getElementById('panels-list');list.innerHTML='';
+  Object.entries(window._panels||{}).sort((a,b)=>(a[1].order||99)-(b[1].order||99)).forEach(([id,p])=>{
+    const div=document.createElement('div');div.className='pi';
+    div.innerHTML=`
+      <div class="pi-head">
+        <div class="pi-name" id="pn-${id}">${p.name||'Sin nombre'}</div>
+        <div class="pi-actions">
+          <div class="tog-wrap"><label class="tog"><input type="checkbox" ${p.active!==false?'checked':''} onchange="updP('${id}','active',this.checked)"><span class="tog-sl"></span></label></div>
+          <button class="ib del" onclick="delP('${id}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <div style="font-size:.6rem;color:var(--text-muted);margin-bottom:10px;font-family:monospace">ID: ${id}</div>
+      <div class="f"><label>NOMBRE</label><input value="${p.name||''}" oninput="updP('${id}','name',this.value);document.getElementById('pn-${id}').textContent=this.value||'Sin nombre'"></div>
+      <div class="f"><label>DESCRIPCIÓN</label><input value="${p.desc||''}" oninput="updP('${id}','desc',this.value)"></div>
+      <div class="f"><label>ÍCONO</label><select onchange="updP('${id}','icon',this.value)">${ICONS.map(ic=>`<option value="${ic}" ${p.icon===ic?'selected':''}>${ic}</option>`).join('')}</select></div>
+      <div class="f"><label>ORDEN</label><input type="number" value="${p.order||1}" min="1" oninput="updP('${id}','order',parseInt(this.value)||1)"></div>
+      <div class="f"><label>COLOR</label><div class="color-opts">${COLORS.map(c=>`<div class="co${p.color===c?' sel':''}" data-v="${c}" onclick="setColor('${id}',this,'${c}')">${c}</div>`).join('')}</div></div>`;
+    list.appendChild(div);
+  });
+}
+
+function setColor(id,el,color){
+  el.closest('.color-opts').querySelectorAll('.co').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');updP(id,'color',color);
+}
+function updP(id,key,val){if(!window._panels[id])window._panels[id]={};window._panels[id][key]=val;}
+function delP(id){if(!confirm('¿Eliminar?'))return;delete window._panels[id];renderPanels();}
+function addPanel(){
+  const id='panel_'+Date.now();
+  window._panels[id]={name:'NUEVO PANEL',desc:'Panel oficial · Key 24 horas',color:'purple',icon:'fas fa-store',active:true,order:99};
+  renderPanels();
+}
+
+async function saveAll(){
+  const btn=document.getElementById('save-btn');
+  const orig=btn.innerHTML;
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';
+  btn.disabled=true;
+  try{
+    await window._doSave();
+    btn.innerHTML='<i class="fas fa-check"></i> LISTO';
+    setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;},2000);
+  }catch(e){
+    btn.innerHTML='<i class="fas fa-times"></i> ERROR';
+    setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;},2000);
+    alert('Error: '+e.message);
+  }
+}
+
+function showToast(msg,err=false){
+  if(err) alert(msg);
+}
+
+window.tab=tab;window.addPanel=addPanel;window.updP=updP;
+window.delP=delP;window.setColor=setColor;window.saveAll=saveAll;
+window.switchAuthTab=switchAuthTab;
+window.badge_g=c=>`<span class="badge-g">${c}</span>`;
+window.badge_r=c=>`<span class="badge-r">${c}</span>`;
+</script>
+</body>
+</html>
